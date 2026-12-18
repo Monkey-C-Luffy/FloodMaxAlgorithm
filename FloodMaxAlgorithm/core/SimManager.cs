@@ -16,6 +16,7 @@ namespace FloodMaxAlgorithm.core
         private int _tickInterval;
         private int _networkDiameter;
         private int _uidCounter = 1;
+        private int _round = 0;
         public bool isRunning = false;
 
         public int SimulationResolution
@@ -48,8 +49,9 @@ namespace FloodMaxAlgorithm.core
         }
         public void Update()
         {
-            for (int i = 0; i < _networkDiameter; i++)
+            while (isRunning)
             {
+                _round++;
                 StepSimulation();
             }
             ProduceStatistics();
@@ -58,7 +60,8 @@ namespace FloodMaxAlgorithm.core
         {
             foreach (Node node in _nodes)
             {
-                isRunning = node.TickUpdate();
+                isRunning = node.TickUpdate(_round, _networkDiameter);
+                if (!isRunning) break;
             }
         }
         private void ProduceStatistics()
@@ -68,6 +71,7 @@ namespace FloodMaxAlgorithm.core
             {
                 statString += $"Node {node.FloodMaxElectionTask.UID}, Leader: {node.FloodMaxElectionTask.IsLeader}\n";
             }
+            statString += $"Rounds: {_round}";
             Console.WriteLine(statString);
         }
     }

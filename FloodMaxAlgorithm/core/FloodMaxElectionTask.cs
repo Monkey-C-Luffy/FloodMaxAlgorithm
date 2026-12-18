@@ -19,10 +19,10 @@ namespace FloodMaxAlgorithm.core
             UID = uid;
             _maxUID = UID;
         }
-        public bool RunAlgorithm(List<Node> neighbours)
+        public bool RunAlgorithm(int round, int networkDiameter, List<Node> neighbours)
         {
             //Check if we have reached round = _networkDiameter
-            if (_maxUID == UID)
+            if (round == networkDiameter && _maxUID == UID)
             {
                 IsLeader = true;
                 return false;
@@ -32,10 +32,7 @@ namespace FloodMaxAlgorithm.core
                 //Essentially skipping actual sending and making it so each neighbour gets to instantly receive our _maxUID
                 neighbour.FloodMaxElectionTask.ReceiveMessage(_maxUID);
             }
-            foreach (int uid in _otherUIDs)
-            {
-                if (uid > _maxUID) _maxUID = uid;
-            }
+            if (_otherUIDs.Count > 0) _maxUID = Math.Max(_maxUID, _otherUIDs.Max());
             return true;
         }
         public void ReceiveMessage(int maxUID)

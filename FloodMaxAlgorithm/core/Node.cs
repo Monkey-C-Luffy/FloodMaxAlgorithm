@@ -25,14 +25,14 @@ namespace FloodMaxAlgorithm.core
         {
             FloodMaxElectionTask = task;
         }
-        public bool TickUpdate()
+        public bool TickUpdate(int round, int networkDiameter)
         {
-            return RunTask();
+            return RunTask(round, networkDiameter);
         }
 
-        private bool RunTask()
+        private bool RunTask(int round, int networkDiameter)
         {
-            return FloodMaxElectionTask.RunAlgorithm(_neighbours);
+            return FloodMaxElectionTask.RunAlgorithm(round, networkDiameter, _neighbours);
         }
     }
 }
