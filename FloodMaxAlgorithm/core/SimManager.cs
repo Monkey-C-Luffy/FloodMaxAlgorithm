@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Channels;
 namespace FloodMaxAlgorithm.core
 {
     public class SimManager
@@ -13,62 +14,72 @@ namespace FloodMaxAlgorithm.core
         /// <summary>
         /// Defines the resolution of the simulation by way of providing the timing of each simulation tick in real time ms
         /// </summary>
-        private int _tickInterval;
         private int _networkDiameter;
-        private int _uidCounter = 1;
+        private Queue<int> _uidQueue = new Queue<int>();
         private int _round = 0;
-        public bool isRunning = false;
+        public bool isRunning;
 
-        public int TickInterval
-        {
-            get => _tickInterval;
-            set
-            {
-                _tickInterval = value;
-            }
-        }
+        public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
+        public int Round { get => _round; private set => _round = value; }
 
-        public SimManager(int networkDiameter, params List<Node> nodes)
+        public SimManager(int minUID, int maxUID, int networkDiameter, params List<Node> nodes)
         {
-            _networkDiameter = networkDiameter;
+            NetworkDiameter = networkDiameter;
             _nodes = nodes;
+            PickUIDs(minUID, maxUID);
         }
-        public void StartSimulation()
-        {
-            isRunning = true;
-            Update();
-        }
+
         public void InitialiseNodes()
         {
             foreach (Node node in _nodes)
             {
-                node.CreateFloodMaxElectionTask(new FloodMaxElectionTask(_uidCounter++));
+                //Inject this SimManager to all the nodes.
+                node.SetSimManger(this);
+            }
+            AssignNodeTasks();
+        }
+        public void AssignNodeTasks()
+        {
+            FloodMaxElectionTask _currentTask;
+            foreach (Node node in _nodes)
+            {
+                _currentTask = new FloodMaxElectionTask(_uidQueue.Dequeue());
+                node.CreateFloodMaxElectionTask(_currentTask);
             }
         }
-        public void Update()
+
+        private void PickUIDs(int minUID, int maxUID)
         {
-            while (isRunning)
+            Random _random = new Random((int)DateTime.Now.TimeOfDay.TotalSeconds);
+            int roll;
+            //Ensure the queue of UIDs to be added to tasks is same count as nodes, if it grows more, shouldnt matter,
+            //since we consume on UID for each node up to _nodes.Count()
+            while (_uidQueue.Count < _nodes.Count)
             {
-                _round++;
-                StepSimulation();
-                Thread.Sleep(_tickInterval);
+                roll = _random.Next(minUID, maxUID);
+                if (!_uidQueue.Contains(roll)) _uidQueue.Enqueue(roll);
             }
-            ProduceStatistics();
+        }
+
+        public void Update(double deltaTime)
+        {
+            Round++;
+            StepSimulation();
         }
         public void StepSimulation()
         {
             foreach (Node node in _nodes)
             {
-                isRunning = node.TickUpdate(_round, _networkDiameter);
+                isRunning = node.TickUpdate();
                 if (!isRunning) break;
             }
         }
-        private void ProduceStatistics()
+        public void ProduceStatistics()
         {
             Node electedLeaderNode = null;
             string statString = $"{new string('+', 14)}NETWORK PARAMETERS{new string('+', 14)}\n";
-            statString += $"Network Diameter: {_networkDiameter}, Number of Nodes: {_nodes.Count}\n";
-            statString += $"Rounds: {_round}\n";
+            statString += $"Network Diameter: {NetworkDiameter}, Number of Nodes: {_nodes.Count}\n";
+            statString += $"Rounds: {Round}\n";
             statString += $"{new string('+', 14)}NODE PARAMETERS{new string('+', 17)}\n";
             foreach (Node node in _nodes)
             {
