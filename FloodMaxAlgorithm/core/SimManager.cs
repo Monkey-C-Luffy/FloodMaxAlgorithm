@@ -65,12 +65,21 @@ namespace FloodMaxAlgorithm.core
         }
         private void ProduceStatistics()
         {
-            string statString = "";
+            Node electedLeaderNode = null;
+            string statString = $"{new string('+', 14)}NETWORK PARAMETERS{new string('+', 14)}\n";
+            statString += $"Network Diameter: {_networkDiameter}, Number of Nodes: {_nodes.Count}\n";
+            statString += $"Rounds: {_round}\n";
+            statString += $"{new string('+', 14)}NODE PARAMETERS{new string('+', 17)}\n";
             foreach (Node node in _nodes)
             {
-                statString += $"Node {node.FloodMaxElectionTask.UID}, Leader: {node.FloodMaxElectionTask.IsLeader}\n";
+                statString += $"Node \"{node.NodeName}\" running FloodMax Task with UID: {node.FloodMaxElectionTask.UID}\n";
+
+                statString += $"Task Leader Status: {node.FloodMaxElectionTask.IsLeader}\n";
+                if (node.FloodMaxElectionTask.IsLeader) electedLeaderNode = node;
+                statString += $"{new string('=', 46)}\n";
             }
-            statString += $"Rounds: {_round}";
+            statString += $"{new string('+', 21)}RESULTS{new string('+', 21)}\n";
+            statString += $"Elected Leader Node: \"{electedLeaderNode.NodeName}\", FloodMaxTask UID: {electedLeaderNode.FloodMaxElectionTask.UID}";
             Console.WriteLine(statString);
         }
     }

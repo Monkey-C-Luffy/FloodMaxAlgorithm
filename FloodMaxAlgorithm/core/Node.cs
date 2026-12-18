@@ -12,10 +12,11 @@ namespace FloodMaxAlgorithm.core
         private List<Node> _neighbours = new List<Node>();
 
         public FloodMaxElectionTask FloodMaxElectionTask { get => _floodMaxElectionTask; private set => _floodMaxElectionTask = value; }
+        public string NodeName { get => _nodeName; private set => _nodeName = value; }
 
         public Node(string nodeName)
         {
-            _nodeName = nodeName;
+            NodeName = nodeName;
         }
         public void DiscoverNeighbours(params List<Node> neighbours)
         {
