@@ -19,14 +19,12 @@ namespace FloodMaxAlgorithm.core
         private int _round = 0;
         public bool isRunning = false;
 
-        public int SimulationResolution
+        public int TickInterval
         {
             get => _tickInterval;
             set
             {
-                if (value >= 1000) _tickInterval = 1000;
-                else if (value <= 0) _tickInterval = 0;
-                else _tickInterval = value;
+                _tickInterval = value;
             }
         }
 
@@ -53,6 +51,7 @@ namespace FloodMaxAlgorithm.core
             {
                 _round++;
                 StepSimulation();
+                Thread.Sleep(_tickInterval);
             }
             ProduceStatistics();
         }

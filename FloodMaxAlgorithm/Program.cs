@@ -40,7 +40,7 @@ namespace FloodMaxAlgorithm
             node7.DiscoverNeighbours(node2, node6);
 
             SimManager simManager = new SimManager(3, node2, node3, node4, node9, node6, node7);
-            simManager.SimulationResolution = 20;
+            simManager.TickInterval = 20;
             //simManager.InitialiseNodes();
             simManager.StartSimulation();
         }
