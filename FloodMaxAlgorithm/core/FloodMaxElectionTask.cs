@@ -7,23 +7,40 @@ namespace FloodMaxAlgorithm.core
 {
     public class FloodMaxElectionTask
     {
-        readonly int UID;
-        private int _maxUID;
-        private int _round;
-        private int _networkDiameter;
-        private bool _isLeader;
 
+        private int _maxUID;
+        private bool _isLeader = false;
+        private HashSet<int> _otherUIDs = new HashSet<int>();
+        public readonly int UID;
         public bool IsLeader { get => _isLeader; private set => _isLeader = value; }
-        public FloodMaxElectionTask(int networkDiameter, int uid)
+        public FloodMaxElectionTask(int uid)
         {
-            //Required in instantiation to know the max rounds performed, which is _networkDiameter rounds.
-            _networkDiameter = networkDiameter;
             //Unique ID set on instantiation only
             UID = uid;
+            _maxUID = UID;
         }
-        public void RunAlgorithm()
+        public bool RunAlgorithm(List<Node> neighbours)
         {
-
+            //Check if we have reached round = _networkDiameter
+            if (_maxUID == UID)
+            {
+                IsLeader = true;
+                return false;
+            }
+            foreach (Node neighbour in neighbours)
+            {
+                //Essentially skipping actual sending and making it so each neighbour gets to instantly receive our _maxUID
+                neighbour.FloodMaxElectionTask.ReceiveMessage(_maxUID);
+            }
+            foreach (int uid in _otherUIDs)
+            {
+                if (uid > _maxUID) _maxUID = uid;
+            }
+            return true;
+        }
+        public void ReceiveMessage(int maxUID)
+        {
+            _otherUIDs.Add(maxUID);
         }
     }
 }
