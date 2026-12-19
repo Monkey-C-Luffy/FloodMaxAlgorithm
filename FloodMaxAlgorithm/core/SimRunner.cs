@@ -13,7 +13,6 @@ namespace FloodMaxAlgorithm.core
 
         private TimeSpan _lastTickTime;
         private double _deltaTime;
-        public bool isRunning = false;
 
         public int TickInterval
         {
@@ -30,7 +29,7 @@ namespace FloodMaxAlgorithm.core
         }
         public void StartSimulation()
         {
-            isRunning = true;
+            _simManager.isRunning = true;
             //Be sure to set the _lastTickTime to be now
             _lastTickTime = DateTime.Now.TimeOfDay;
             while (_simManager.isRunning)

@@ -77,6 +77,7 @@ namespace FloodMaxAlgorithm.core
         public void ProduceStatistics()
         {
             Node electedLeaderNode = null;
+            int totalTransmissionCount = 0;
             string statString = $"{new string('+', 14)}NETWORK PARAMETERS{new string('+', 14)}\n";
             statString += $"Network Diameter: {NetworkDiameter}, Number of Nodes: {_nodes.Count}\n";
             statString += $"Rounds: {Round}\n";
@@ -88,9 +89,13 @@ namespace FloodMaxAlgorithm.core
                 statString += $"Task Leader Status: {node.FloodMaxElectionTask.IsLeader}\n";
                 if (node.FloodMaxElectionTask.IsLeader) electedLeaderNode = node;
                 statString += $"{new string('=', 46)}\n";
+                totalTransmissionCount += node.FloodMaxElectionTask.ProduceStatistics();
             }
             statString += $"{new string('+', 21)}RESULTS{new string('+', 21)}\n";
-            statString += $"Elected Leader Node: \"{electedLeaderNode.NodeName}\", FloodMaxTask UID: {electedLeaderNode.FloodMaxElectionTask.UID}";
+            statString += $"Elected Leader Node: \"{electedLeaderNode.NodeName}\", FloodMaxTask UID: {electedLeaderNode.FloodMaxElectionTask.UID}\n";
+
+            statString += $"{new string('+', 15)}NETWORK STATISTICS{new string('+', 16)}\n";
+            statString += $"TotalTransmissionCount: {totalTransmissionCount}";
             Console.WriteLine(statString);
         }
     }
