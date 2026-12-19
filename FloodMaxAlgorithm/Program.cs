@@ -9,27 +9,27 @@ namespace FloodMaxAlgorithm
             Console.WriteLine("Entry to Algorithm");
             Node node2 = new Node("Node2");
             node2.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(2)
+                new FloodMaxElectionTask(node2, 2)
             );
             Node node3 = new Node("Node3");
             node3.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(3)
+                new FloodMaxElectionTask(node3, 3)
             );
             Node node4 = new Node("Node4");
             node4.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(4)
+                new FloodMaxElectionTask(node4, 4)
             );
             Node node9 = new Node("Node9");
             node9.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(9)
+                new FloodMaxElectionTask(node9, 9)
             );
             Node node6 = new Node("Node6");
             node6.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(6)
+                new FloodMaxElectionTask(node6, 6)
             );
             Node node7 = new Node("Node7");
             node7.CreateFloodMaxElectionTask(
-                new FloodMaxElectionTask(7)
+                new FloodMaxElectionTask(node7, 7)
             );
             //Fully Connected Network
             node2.DiscoverNeighbours(node3, node6, node7);

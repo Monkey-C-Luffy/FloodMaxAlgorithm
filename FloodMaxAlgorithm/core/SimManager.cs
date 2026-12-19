@@ -43,7 +43,7 @@ namespace FloodMaxAlgorithm.core
             FloodMaxElectionTask _currentTask;
             foreach (Node node in _nodes)
             {
-                _currentTask = new FloodMaxElectionTask(_uidQueue.Dequeue());
+                _currentTask = new FloodMaxElectionTask(node, _uidQueue.Dequeue());
                 node.CreateFloodMaxElectionTask(_currentTask);
             }
         }
