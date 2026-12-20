@@ -1,12 +1,49 @@
 ﻿using System.Reflection;
 using FloodMaxAlgorithm.core;
+using System.Diagnostics;
+using System.Linq;
+using System.Security.Cryptography;
 namespace FloodMaxAlgorithm
 {
     class Program
     {
         public static void Main(string[] args)
         {
+
             Console.WriteLine("--Entry to Algorithm--");
+            SimRunner simRunner = InitialiseFloodMaxExample(false);
+            //simRunner.StartSimulation();
+            AlgorithmTester(10000);
+        }
+
+        public static void AlgorithmTester(int testTimes)
+        {
+            int maxUID;
+            bool leaderFound;
+            SimRunner testSimRunner;
+            for (int i = 0; i < testTimes; i++)
+            {
+                //re-initialise the values
+                maxUID = -1;
+                leaderFound = false;
+                testSimRunner = InitialiseFloodMaxExample(true);
+                testSimRunner.StartSimulation(false);
+                //Find maxUID
+                foreach (Node node in testSimRunner.SimManager.Nodes)
+                {
+                    if (node.FloodMaxElectionTask.UID > maxUID) maxUID = node.FloodMaxElectionTask.UID;
+                }
+
+                //Assert that ONLY the MaxUID task is leader.
+                foreach (Node node in testSimRunner.SimManager.Nodes)
+                {
+                    if (node.FloodMaxElectionTask.IsLeader) leaderFound = true;
+                    Debug.Assert(node.FloodMaxElectionTask.IsLeader && node.FloodMaxElectionTask.UID == maxUID && !leaderFound);
+                }
+            }
+        }
+        public static SimRunner InitialiseFloodMaxExample(bool randomTasks)
+        {
             Node node2 = new Node("Node2");
             node2.CreateFloodMaxElectionTask(2);
             Node node3 = new Node("Node3");
@@ -27,9 +64,9 @@ namespace FloodMaxAlgorithm
             node6.DiscoverNeighbours(node9, node3, node2, node7);
             node7.DiscoverNeighbours(node2, node6);
 
-            SimRunner simRunner = new SimRunner(2, 9, 3, true, node2, node3, node4, node9, node6, node7)
+            SimRunner simRunner = new SimRunner(2, 9, 3, randomTasks, node2, node3, node4, node9, node6, node7)
             { TickInterval = 20 };
-            simRunner.StartSimulation();
+            return simRunner;
         }
     }
 }

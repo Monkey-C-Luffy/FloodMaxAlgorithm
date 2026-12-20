@@ -21,7 +21,7 @@ namespace FloodMaxAlgorithm.core
 
         public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
         public int Round { get => _round; private set => _round = value; }
-
+        public List<Node> Nodes = new List<Node>();
         public SimManager(int networkDiameter, params List<Node> nodes)
         {
             NetworkDiameter = networkDiameter;
