@@ -22,10 +22,10 @@ namespace FloodMaxAlgorithm.core
                 _tickInterval = value;
             }
         }
-        public SimRunner(int minUID, int maxUID, int networkDiameter, params List<Node> nodes)
+        public SimRunner(int minUID, int maxUID, int networkDiameter, bool assignRandomTasks, params List<Node> nodes)
         {
-            _simManager = new SimManager(minUID, maxUID, networkDiameter, nodes);
-            _simManager.InitialiseNodes();
+            _simManager = new SimManager(networkDiameter, nodes);
+            _simManager.InitialiseNodes(assignRandomTasks, minUID, maxUID);
         }
         public void StartSimulation()
         {

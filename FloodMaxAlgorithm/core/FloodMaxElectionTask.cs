@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Intrinsics.X86;
 using System.Threading.Tasks;
 
 namespace FloodMaxAlgorithm.core
@@ -39,22 +40,22 @@ namespace FloodMaxAlgorithm.core
             }
             foreach (Node neighbour in neighbours)
             {
-                SendMessage(neighbour.FloodMaxElectionTask);
+                SendMessage(neighbour.FloodMaxElectionTask, round);
             }
             if (_otherUIDs.Count > 0) _maxUID = Math.Max(_maxUID, _otherUIDs.Max());
             return true;
         }
-        private void SendMessage(FloodMaxElectionTask task)
+        private void SendMessage(FloodMaxElectionTask task, int round)
         {
             //Implied sending
-            _outboundTransmissionLog.Enqueue($"--Outbound Message-- Source: FloodMaxElectionTask UID {UID} Destination: FloodMaxElectionTask UID {task.UID}\n");
+            _outboundTransmissionLog.Enqueue($"--Outbound Message-- Round: {round} Source: Node {ParentNode.NodeName} FloodMaxElectionTask UID {UID} | Destination: Node {task.ParentNode.NodeName} FloodMaxElectionTask UID {task.UID}\n");
             //Essentially skipping actual sending and making it so each neighbour gets to instantly receive our _maxUID
-            task.ReceiveMessage(this, _maxUID);
+            task.ReceiveMessage(this, _maxUID, round);
         }
-        public void ReceiveMessage(FloodMaxElectionTask task, int maxUID)
+        public void ReceiveMessage(FloodMaxElectionTask task, int maxUID, int round)
         {
             //Implied receiving
-            _inboundTransmissionLog.Enqueue($"--Inbound Message-- Source: FloodMaxElectionTask UID {task.UID} Destination: FloodMaxElectionTask UID {UID}\n");
+            _inboundTransmissionLog.Enqueue($"--Inbound Message-- Round: {round} Source: Node {task.ParentNode.NodeName} FloodMaxElectionTask UID {task.UID} | Destination: Node {ParentNode.NodeName} FloodMaxElectionTask UID {UID}\n");
             _otherUIDs.Add(maxUID);
         }
         public int ProduceStatistics()
@@ -63,20 +64,20 @@ namespace FloodMaxAlgorithm.core
             int inboundTransmissionCount = _inboundTransmissionLog.Count;
             int outboundTransmissionCount = _outboundTransmissionLog.Count;
             //First consume the _outboundTransmissionLog into statString
-            statString += "--InboundTransmissionLog--\n";
+            statString += "--OutboundTransmissionLog--\n";
             while (_outboundTransmissionLog.Count > 0)
             {
                 statString += _outboundTransmissionLog.Dequeue();
             }
-            statString += $"OutboundTransmissionCount: {outboundTransmissionCount}";
+            statString += $"OutboundTransmissionCount: {outboundTransmissionCount}\n";
 
-            statString += "--OutboundTransmissionLog--\n";
+            statString += "--InboundTransmissionLog--\n";
             //Then consume the _inboundTransmissiongLog into statString
             while (_inboundTransmissionLog.Count > 0)
             {
                 statString += _inboundTransmissionLog.Dequeue();
             }
-            statString += $"OutboundTransmissionCount: {inboundTransmissionCount}";
+            statString += $"InboundTransmissionCount: {inboundTransmissionCount}\n";
 
             Console.WriteLine(statString);
             //We return the communications for statistics, to notify how many messages this FloodMaxElectionTask sent.

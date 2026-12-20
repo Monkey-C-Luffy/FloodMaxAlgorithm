@@ -28,9 +28,9 @@ namespace FloodMaxAlgorithm.core
         {
             _neighbours = neighbours;
         }
-        public void CreateFloodMaxElectionTask(FloodMaxElectionTask task)
+        public void CreateFloodMaxElectionTask(int uid)
         {
-            FloodMaxElectionTask = task;
+            FloodMaxElectionTask = new FloodMaxElectionTask(this, uid);
         }
         public bool TickUpdate()
         {

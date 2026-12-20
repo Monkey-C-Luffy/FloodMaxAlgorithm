@@ -22,29 +22,30 @@ namespace FloodMaxAlgorithm.core
         public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
         public int Round { get => _round; private set => _round = value; }
 
-        public SimManager(int minUID, int maxUID, int networkDiameter, params List<Node> nodes)
+        public SimManager(int networkDiameter, params List<Node> nodes)
         {
             NetworkDiameter = networkDiameter;
             _nodes = nodes;
-            PickUIDs(minUID, maxUID);
         }
 
-        public void InitialiseNodes()
+        public void InitialiseNodes(bool assignRandomTasks, int minUID = 1, int maxUID = 1000)
         {
+            if (assignRandomTasks)
+            {
+                PickUIDs(minUID, maxUID);
+                AssignNodeTasks();
+            }
             foreach (Node node in _nodes)
             {
                 //Inject this SimManager to all the nodes.
                 node.SetSimManger(this);
             }
-            AssignNodeTasks();
         }
         public void AssignNodeTasks()
         {
-            FloodMaxElectionTask _currentTask;
             foreach (Node node in _nodes)
             {
-                _currentTask = new FloodMaxElectionTask(node, _uidQueue.Dequeue());
-                node.CreateFloodMaxElectionTask(_currentTask);
+                node.CreateFloodMaxElectionTask(_uidQueue.Dequeue());
             }
         }
 
