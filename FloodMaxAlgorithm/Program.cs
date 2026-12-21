@@ -13,7 +13,7 @@ namespace FloodMaxAlgorithm
             Console.WriteLine("--Entry to Algorithm--");
             SimRunner simRunner = InitialiseFloodMaxExample(false);
             simRunner.StartSimulation(true, true);
-            //AlgorithmTester(10000);
+            AlgorithmTester(10000);
         }
 
         public static void AlgorithmTester(int testTimes)
@@ -21,6 +21,7 @@ namespace FloodMaxAlgorithm
             int maxUID;
             bool leaderFound;
             SimRunner testSimRunner;
+            Console.WriteLine($"\n--BeginFloodMaxTest-- Iterations {testTimes}\n");
             for (int i = 0; i < testTimes; i++)
             {
                 //re-initialise the values
@@ -42,7 +43,7 @@ namespace FloodMaxAlgorithm
                      $"Test Run {i} failed, LeaderFound {leaderFound} Node {node.NodeName}  IsLeader {node.FloodMaxElectionTask.IsLeader} FloodMaxElectionTask UID {node.FloodMaxElectionTask.UID}");
                 }
             }
-            Console.WriteLine($"All {testTimes} Runs Passed!");
+            Console.WriteLine($"All {testTimes} Iterations Passed!\n");
         }
         public static SimRunner InitialiseFloodMaxExample(bool randomTasks)
         {
@@ -66,8 +67,7 @@ namespace FloodMaxAlgorithm
             node6.DiscoverNeighbours(node9, node3, node2, node7);
             node7.DiscoverNeighbours(node2, node6);
 
-            SimRunner simRunner = new SimRunner(2, 9, 3, randomTasks, node2, node3, node4, node9, node6, node7)
-            { TickInterval = 20 };
+            SimRunner simRunner = new SimRunner(2, 9, 3, randomTasks, node2, node3, node4, node9, node6, node7);
             return simRunner;
         }
     }

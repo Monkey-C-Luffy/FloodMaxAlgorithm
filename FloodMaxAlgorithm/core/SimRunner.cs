@@ -8,20 +8,6 @@ namespace FloodMaxAlgorithm.core
     public class SimRunner
     {
         private SimManager _simManager;
-        private int _tickInterval;
-        private double _timeAccumulator = 0.0;
-
-        private TimeSpan _lastTickTime;
-        private double _deltaTime;
-
-        public int TickInterval
-        {
-            get => _tickInterval;
-            set
-            {
-                _tickInterval = value;
-            }
-        }
 
         public SimManager SimManager { get => _simManager; private set => _simManager = value; }
 
