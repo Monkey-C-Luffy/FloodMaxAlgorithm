@@ -75,7 +75,7 @@ namespace FloodMaxAlgorithm.core
                 if (!isRunning) break;
             }
         }
-        public void ProduceStatistics()
+        public void ProduceStatistics(bool verbose)
         {
             Node electedLeaderNode = null;
             int totalTransmissionCount = 0;
@@ -90,7 +90,8 @@ namespace FloodMaxAlgorithm.core
                 statString += $"Task Leader Status: {node.FloodMaxElectionTask.IsLeader}\n";
                 if (node.FloodMaxElectionTask.IsLeader) electedLeaderNode = node;
                 statString += $"{new string('=', 46)}\n";
-                totalTransmissionCount += node.FloodMaxElectionTask.ProduceStatistics();
+                totalTransmissionCount += node.FloodMaxElectionTask.TotalTransmissionCount;
+                if (verbose) node.FloodMaxElectionTask.ProduceStatistics();
             }
             statString += $"{new string('+', 21)}RESULTS{new string('+', 21)}\n";
             statString += $"Elected Leader Node: \"{electedLeaderNode.NodeName}\", FloodMaxTask UID: {electedLeaderNode.FloodMaxElectionTask.UID}\n";

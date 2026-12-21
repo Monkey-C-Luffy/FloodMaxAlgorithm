@@ -12,8 +12,8 @@ namespace FloodMaxAlgorithm
 
             Console.WriteLine("--Entry to Algorithm--");
             SimRunner simRunner = InitialiseFloodMaxExample(false);
-            //simRunner.StartSimulation();
-            AlgorithmTester(10000);
+            simRunner.StartSimulation(true, true);
+            // AlgorithmTester(10000);
         }
 
         public static void AlgorithmTester(int testTimes)

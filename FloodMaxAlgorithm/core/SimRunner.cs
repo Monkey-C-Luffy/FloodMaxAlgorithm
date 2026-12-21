@@ -30,7 +30,7 @@ namespace FloodMaxAlgorithm.core
             SimManager = new SimManager(networkDiameter, nodes);
             SimManager.InitialiseNodes(assignRandomTasks, minUID, maxUID);
         }
-        public void StartSimulation(bool produceStatistics = true)
+        public void StartSimulation(bool produceStatistics = true, bool verboseStatistics = false)
         {
             SimManager.isRunning = true;
             //Be sure to set the _lastTickTime to be now
@@ -47,7 +47,7 @@ namespace FloodMaxAlgorithm.core
                     _lastTickTime = DateTime.Now.TimeOfDay;
                 }
             }
-            if (produceStatistics) SimManager.ProduceStatistics();
+            if (produceStatistics) SimManager.ProduceStatistics(verboseStatistics);
         }
         public void Update(double deltaTime)
         {

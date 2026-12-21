@@ -17,6 +17,7 @@ namespace FloodMaxAlgorithm.core
         public readonly int UID;
         public readonly Node ParentNode;
         public bool IsLeader { get => _isLeader; private set => _isLeader = value; }
+        public int TotalTransmissionCount { get => _outboundTransmissionLog.Count + _inboundTransmissionLog.Count; }
         public FloodMaxElectionTask(Node parentNode, int uid)
         {
             //Unique ID set on instantiation only
@@ -58,7 +59,7 @@ namespace FloodMaxAlgorithm.core
             _inboundTransmissionLog.Enqueue($"--Inbound Message-- Round: {round} Source: Node {task.ParentNode.NodeName} FloodMaxElectionTask UID {task.UID} | Destination: Node {ParentNode.NodeName} FloodMaxElectionTask UID {UID}\n");
             _otherUIDs.Add(maxUID);
         }
-        public int ProduceStatistics()
+        public void ProduceStatistics()
         {
             string statString = "";
             int inboundTransmissionCount = _inboundTransmissionLog.Count;
@@ -80,8 +81,6 @@ namespace FloodMaxAlgorithm.core
             statString += $"InboundTransmissionCount: {inboundTransmissionCount}\n";
 
             Console.WriteLine(statString);
-            //We return the communications for statistics, to notify how many messages this FloodMaxElectionTask sent.
-            return inboundTransmissionCount + outboundTransmissionCount;
         }
     }
 }
