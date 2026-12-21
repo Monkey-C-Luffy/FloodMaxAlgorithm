@@ -32,26 +32,11 @@ namespace FloodMaxAlgorithm.core
         }
         public void StartSimulation(bool produceStatistics = true, bool verboseStatistics = false)
         {
-            SimManager.isRunning = true;
-            //Be sure to set the _lastTickTime to be now
-            _lastTickTime = DateTime.Now.TimeOfDay;
-            while (SimManager.isRunning)
+            for (int round = 0; round <= _simManager.NetworkDiameter; round++)
             {
-                _deltaTime = (DateTime.Now.TimeOfDay - _lastTickTime).TotalMilliseconds;
-                //If we have reached equal or more time as _tickInterval we must update.
-                //We need to convert our _tickInterval of ms, to a seconds value
-                if (_deltaTime >= _tickInterval)
-                {
-                    //_deltaTime should be the time between each update
-                    Update(_deltaTime);
-                    _lastTickTime = DateTime.Now.TimeOfDay;
-                }
+                SimManager.Update(round);
             }
             if (produceStatistics) SimManager.ProduceStatistics(verboseStatistics);
-        }
-        public void Update(double deltaTime)
-        {
-            SimManager.Update(deltaTime);
         }
     }
 }

@@ -62,9 +62,9 @@ namespace FloodMaxAlgorithm.core
             }
         }
 
-        public void Update(double deltaTime)
+        public void Update(int round)
         {
-            Round++;
+            Round = round;
             StepSimulation();
         }
         public void StepSimulation()

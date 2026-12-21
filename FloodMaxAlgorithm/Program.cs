@@ -13,7 +13,7 @@ namespace FloodMaxAlgorithm
             Console.WriteLine("--Entry to Algorithm--");
             SimRunner simRunner = InitialiseFloodMaxExample(false);
             simRunner.StartSimulation(true, true);
-            // AlgorithmTester(10000);
+            //AlgorithmTester(10000);
         }
 
         public static void AlgorithmTester(int testTimes)
@@ -38,9 +38,11 @@ namespace FloodMaxAlgorithm
                 foreach (Node node in testSimRunner.SimManager.Nodes)
                 {
                     if (node.FloodMaxElectionTask.IsLeader) leaderFound = true;
-                    Debug.Assert(node.FloodMaxElectionTask.IsLeader && node.FloodMaxElectionTask.UID == maxUID && !leaderFound);
+                    Debug.Assert(node.FloodMaxElectionTask.IsLeader && node.FloodMaxElectionTask.UID == maxUID && !leaderFound,
+                     $"Test Run {i} failed, LeaderFound {leaderFound} Node {node.NodeName}  IsLeader {node.FloodMaxElectionTask.IsLeader} FloodMaxElectionTask UID {node.FloodMaxElectionTask.UID}");
                 }
             }
+            Console.WriteLine($"All {testTimes} Runs Passed!");
         }
         public static SimRunner InitialiseFloodMaxExample(bool randomTasks)
         {
