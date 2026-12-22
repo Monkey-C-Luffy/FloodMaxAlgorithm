@@ -1,5 +1,6 @@
 # What this is
-This is an implimentation of the Flood-Max algorithm for leader election in distributed systems.
+This is an implementation of the Flood-Max algorithm for leader election in distributed systems.
+The algorithm was tested on the following Network Setup, where each Number represents the **UID** of the **FloodMaxElectionTask** running on that **Node**.
 # What this is for
 This project is developed as a programming assignment during the attending of a course in the program **MSc Communication Networks and Systems Security**, **Aristotle University of Thessaloniki**.
 # Dependencies
