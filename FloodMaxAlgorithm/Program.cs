@@ -14,8 +14,10 @@ namespace FloodMaxAlgorithm
             provided in the PDF for the class 
             The variable is for the option of providing random task UIDs for the example configuration*/
             SimRunner simRunner = InitialiseFloodMaxExample(false);
-            simRunner.StartSimulation(true, true);
-            AlgorithmTester(10000, true);
+            NetworkGenerator networkGenerator = new NetworkGenerator();
+            networkGenerator.GenerateRandomNetwork(6, 4, true);
+            //simRunner.StartSimulation(true, true);
+            //AlgorithmTester(10000, true);
         }
 
         public static void AlgorithmTester(int testTimes, bool assignRandomTasks = false, int seed = -1, int minRandomUID = 1, int maxRandomUID = 1000)

@@ -39,7 +39,7 @@ namespace FloodMaxAlgorithm.core
             //Initialise the inboundLog that helps record Inbound Messages
             _inboundTransmissionLog.Enqueue($"--InboundTransmissionLog Instantiation-- ParentNode \"{ParentNodeName}\" FloodMaxElectionTask UID {UID}\n");
         }
-        public void RunElectionAlgorithm(List<Node> neighbours)
+        public void RunElectionAlgorithm(HashSet<Node> neighbours)
         {
             IsRunning = true;
             //Optimisation of newMaxUID, to reduce communication complexity.

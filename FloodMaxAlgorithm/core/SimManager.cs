@@ -15,7 +15,7 @@ namespace FloodMaxAlgorithm.core
         private Queue<int> _randomUIDQueue = new Queue<int>();
         public bool isRunning;
         public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
-        public List<Node> Nodes = new List<Node>();
+        public List<Node> Nodes { get => _nodes; }
         public SimManager(int networkDiameter, params List<Node> nodes)
         {
             NetworkDiameter = networkDiameter;

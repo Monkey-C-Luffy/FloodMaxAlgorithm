@@ -9,19 +9,24 @@ namespace FloodMaxAlgorithm.core
     {
         private string _nodeName;
         private FloodMaxElectionTask _floodMaxElectionTask;
-        private List<Node> _neighbours = new List<Node>();
+        private HashSet<Node> _neighbours = new HashSet<Node>();
 
         public FloodMaxElectionTask FloodMaxElectionTask { get => _floodMaxElectionTask; private set => _floodMaxElectionTask = value; }
         public string NodeName { get => _nodeName; private set => _nodeName = value; }
+        public HashSet<Node> Neighbours { get => _neighbours; private set => _neighbours = value; }
+
         public Node(string nodeName)
         {
             NodeName = nodeName;
         }
-        public void DiscoverNeighbours(params List<Node> neighbours)
+        public void DiscoverNeighbours(params HashSet<Node> neighbours)
         {
             //In essence make believe, the Node cannot actually discover its immediate neigbours
             //We provide them through this function to the node
-            _neighbours = neighbours;
+            foreach (Node neighbour in neighbours)
+            {
+                Neighbours.Add(neighbour);
+            }
         }
         public void CreateFloodMaxElectionTask(int uid, int networkDiameter)
         {
@@ -37,7 +42,7 @@ namespace FloodMaxAlgorithm.core
         private void RunTask()
         {
             //This runs our algorithm of FloodMaxElectionTask
-            FloodMaxElectionTask.RunElectionAlgorithm(_neighbours);
+            FloodMaxElectionTask.RunElectionAlgorithm(Neighbours);
         }
     }
 }
