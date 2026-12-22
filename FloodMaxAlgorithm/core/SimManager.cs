@@ -9,11 +9,8 @@ namespace FloodMaxAlgorithm.core
 {
     public class SimManager
     {
-
         private List<Node> _nodes = new List<Node>();
-        /// <summary>
-        /// Defines the resolution of the simulation by way of providing the timing of each simulation tick in real time ms
-        /// </summary>
+        private Dictionary<FloodMaxElectionTask, bool> _runningFloodMaxElectionTasks = new Dictionary<FloodMaxElectionTask, bool>();
         private int _networkDiameter;
         private Queue<int> _randomUIDQueue = new Queue<int>();
         public bool isRunning;
@@ -66,10 +63,22 @@ namespace FloodMaxAlgorithm.core
         {
             foreach (Node node in _nodes)
             {
-                isRunning = node.TickUpdate();
-                if (!isRunning) break;
+                node.TickUpdate();
             }
+            if (!CheckTasksRunning()) isRunning = false;
         }
+
+        private bool CheckTasksRunning()
+        {
+            foreach (Node node in _nodes)
+            {
+                //If ANY task is running, we will return true
+                if (node.FloodMaxElectionTask.IsRunning) return true;
+            }
+            //If the above condition is not true for all tasks, then no task is running, return false
+            return false;
+        }
+
         public void ProduceStatistics(bool verbose)
         {
             Node electedLeaderNode = null;

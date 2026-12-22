@@ -27,17 +27,17 @@ namespace FloodMaxAlgorithm.core
         {
             FloodMaxElectionTask = new FloodMaxElectionTask(NodeName, uid, networkDiameter);
         }
-        public bool TickUpdate()
+        public void TickUpdate()
         {
             //As a ticked simulator, this is the function that ticks each time the main
             //SimRunner updates, in this algorithm there's one thing, to RunTask
-            return RunTask();
+            RunTask();
         }
 
-        private bool RunTask()
+        private void RunTask()
         {
             //This runs our algorithm of FloodMaxElectionTask
-            return FloodMaxElectionTask.RunElectionAlgorithm(_neighbours);
+            FloodMaxElectionTask.RunElectionAlgorithm(_neighbours);
         }
     }
 }

@@ -9,9 +9,10 @@ namespace FloodMaxAlgorithm.core
     public class FloodMaxElectionTask
     {
         private int _maxUID;
-        private int _round;
+        private int _round = 0;
         private int _networkDiameter;
         private bool _isLeader = false;
+        private bool _isRunning = false;
         private bool newMaxUID = true;
         private HashSet<int> _otherMaxUIDs = new HashSet<int>();
         private Queue<string> _outboundTransmissionLog = new Queue<string>();
@@ -20,6 +21,8 @@ namespace FloodMaxAlgorithm.core
         public readonly string ParentNodeName;
         public bool IsLeader { get => _isLeader; private set => _isLeader = value; }
         public int TotalTransmissionCount { get => _outboundTransmissionLog.Count + _inboundTransmissionLog.Count; }
+        public bool IsRunning { get => _isRunning; private set => _isRunning = value; }
+
         public FloodMaxElectionTask(string parentNodeName, int uid, int networkDiameter)
         {
             //Get the parent node name for logging purposes
@@ -36,9 +39,10 @@ namespace FloodMaxAlgorithm.core
             //Initialise the inboundLog that helps record Inbound Messages
             _inboundTransmissionLog.Enqueue($"--InboundTransmissionLog Instantiation-- ParentNode \"{ParentNodeName}\" FloodMaxElectionTask UID {UID}\n");
         }
-        public bool RunElectionAlgorithm(List<Node> neighbours)
+        public void RunElectionAlgorithm(List<Node> neighbours)
         {
-            //Optimisation of newMaxUID
+            IsRunning = true;
+            //Optimisation of newMaxUID, to reduce communication complexity.
             if (newMaxUID)
             {
                 //Traverse node neigbours to send messages of our _maxUID
@@ -68,13 +72,14 @@ namespace FloodMaxAlgorithm.core
             }
 
             //Check if we have reached round == _networkDiameter
-            //If also the _maxUID at this point is ours, we elect ourselves leader
-            if (_round == _networkDiameter && _maxUID == UID)
+            if (_round == _networkDiameter)
             {
-                IsLeader = true;
-                return false;
+                //The value of IsLeader will be the result of the condition
+                //We essentially test if this nodes UID is the _maxUID gathered from all other nodes.
+                IsLeader = _maxUID == UID;
+                //Notify that this task is not running anymore
+                IsRunning = false;
             }
-            return true;
         }
         private void SendMessage(FloodMaxElectionTask neighbourTask, int round, int maxUID)
         {
@@ -94,8 +99,9 @@ namespace FloodMaxAlgorithm.core
         public void ProduceStatistics()
         {
             string statString = "";
-            int inboundTransmissionCount = _inboundTransmissionLog.Count;
-            int outboundTransmissionCount = _outboundTransmissionLog.Count;
+            //Counts are -1 because we set an initialisation log for the logs.
+            int inboundTransmissionCount = _inboundTransmissionLog.Count - 1;
+            int outboundTransmissionCount = _outboundTransmissionLog.Count - 1;
 
             statString += "--OutboundTransmissionLog--\n";
             //Iterate through the OutboundTransmission Queue to consume all log messages into statString
