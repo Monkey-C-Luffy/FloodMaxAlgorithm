@@ -15,12 +15,9 @@ namespace FloodMaxAlgorithm.core
         /// Defines the resolution of the simulation by way of providing the timing of each simulation tick in real time ms
         /// </summary>
         private int _networkDiameter;
-        private Queue<int> _uidQueue = new Queue<int>();
-        private int _round = 0;
+        private Queue<int> _randomUIDQueue = new Queue<int>();
         public bool isRunning;
-
         public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
-        public int Round { get => _round; private set => _round = value; }
         public List<Node> Nodes = new List<Node>();
         public SimManager(int networkDiameter, params List<Node> nodes)
         {
@@ -28,43 +25,41 @@ namespace FloodMaxAlgorithm.core
             _nodes = nodes;
         }
 
-        public void InitialiseNodes(bool assignRandomTasks, int minUID = 1, int maxUID = 1000)
+        public void AssignRandomTasks(int seed = -1, int minUID = 1, int maxUID = 1000)
         {
-            if (assignRandomTasks)
-            {
-                PickUIDs(minUID, maxUID);
-                AssignNodeTasks();
-            }
-            foreach (Node node in _nodes)
-            {
-                //Inject this SimManager to all the nodes.
-                node.SetSimManger(this);
-            }
+            //Pick random UIDs
+            PickRandomUIDs(seed, minUID, maxUID);
+            AssignNodeTasks();
         }
-        public void AssignNodeTasks()
+        private void AssignNodeTasks()
         {
+            //For each node, consume the produced random UIDs in _randomUIDQueue and assign them to a new task
             foreach (Node node in _nodes)
             {
-                node.CreateFloodMaxElectionTask(_uidQueue.Dequeue());
+                node.CreateFloodMaxElectionTask(_randomUIDQueue.Dequeue(), _networkDiameter);
             }
         }
 
-        private void PickUIDs(int minUID, int maxUID)
+        private void PickRandomUIDs(int seed = -1, int minUID = 1, int maxUID = 1000)
         {
-            Random _random = new Random((int)DateTime.Now.TimeOfDay.TotalSeconds);
+            //If seed was not provided, assign it a different value based on TotalSeconds 
+            if (seed == -1) seed = (int)DateTime.Now.TimeOfDay.TotalSeconds;
+            Random _random = new Random(seed);
             int roll;
             //Ensure the queue of UIDs to be added to tasks is same count as nodes, if it grows more, shouldnt matter,
             //since we consume on UID for each node up to _nodes.Count()
-            while (_uidQueue.Count < _nodes.Count)
+            //Keep running the While loop till the _uidQueue reaches or surpasses the _nodes.Count
+            while (_randomUIDQueue.Count < _nodes.Count)
             {
+                //Pick a random roll value for the UID
                 roll = _random.Next(minUID, maxUID);
-                if (!_uidQueue.Contains(roll)) _uidQueue.Enqueue(roll);
+                //If it is unique, add it to the _uidQueue
+                if (!_randomUIDQueue.Contains(roll)) _randomUIDQueue.Enqueue(roll);
             }
         }
 
-        public void Update(int round)
+        public void Update()
         {
-            Round = round;
             StepSimulation();
         }
         public void StepSimulation()
@@ -79,18 +74,22 @@ namespace FloodMaxAlgorithm.core
         {
             Node electedLeaderNode = null;
             int totalTransmissionCount = 0;
+
             string statString = $"{new string('+', 14)}NETWORK PARAMETERS{new string('+', 14)}\n";
             statString += $"Network Diameter: {NetworkDiameter}, Number of Nodes: {_nodes.Count}\n";
-            statString += $"Rounds: {Round}\n";
+            statString += $"Rounds: {_networkDiameter}\n";
             statString += $"{new string('+', 14)}NODE PARAMETERS{new string('+', 17)}\n";
             foreach (Node node in _nodes)
             {
                 statString += $"Node \"{node.NodeName}\" running FloodMax Task with UID: {node.FloodMaxElectionTask.UID}\n";
 
                 statString += $"Task Leader Status: {node.FloodMaxElectionTask.IsLeader}\n";
+
                 if (node.FloodMaxElectionTask.IsLeader) electedLeaderNode = node;
+
                 statString += $"{new string('=', 46)}\n";
                 totalTransmissionCount += node.FloodMaxElectionTask.TotalTransmissionCount;
+
                 if (verbose) node.FloodMaxElectionTask.ProduceStatistics();
             }
             statString += $"{new string('+', 21)}RESULTS{new string('+', 21)}\n";

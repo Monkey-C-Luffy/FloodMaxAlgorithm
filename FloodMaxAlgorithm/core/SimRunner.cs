@@ -11,16 +11,18 @@ namespace FloodMaxAlgorithm.core
 
         public SimManager SimManager { get => _simManager; private set => _simManager = value; }
 
-        public SimRunner(int minUID, int maxUID, int networkDiameter, bool assignRandomTasks, params List<Node> nodes)
+        public SimRunner(int networkDiameter, params List<Node> nodes)
         {
             SimManager = new SimManager(networkDiameter, nodes);
-            SimManager.InitialiseNodes(assignRandomTasks, minUID, maxUID);
         }
         public void StartSimulation(bool produceStatistics = true, bool verboseStatistics = false)
         {
-            for (int round = 0; round <= _simManager.NetworkDiameter; round++)
+            _simManager.isRunning = true;
+            //While the sim manager is running, we loop
+            while (_simManager.isRunning)
             {
-                SimManager.Update(round);
+                //Call update of sim manager
+                SimManager.Update();
             }
             if (produceStatistics) SimManager.ProduceStatistics(verboseStatistics);
         }
