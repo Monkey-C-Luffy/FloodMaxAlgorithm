@@ -12,7 +12,8 @@ namespace FloodMaxAlgorithm.core
         private int _round;
         private int _networkDiameter;
         private bool _isLeader = false;
-        private HashSet<int> _otherUIDs = new HashSet<int>();
+        private bool newMaxUID = true;
+        private HashSet<int> _otherMaxUIDs = new HashSet<int>();
         private Queue<string> _outboundTransmissionLog = new Queue<string>();
         private Queue<string> _inboundTransmissionLog = new Queue<string>();
         public readonly int UID;
@@ -37,6 +38,35 @@ namespace FloodMaxAlgorithm.core
         }
         public bool RunElectionAlgorithm(List<Node> neighbours)
         {
+            //Optimisation of newMaxUID
+            if (newMaxUID)
+            {
+                //Traverse node neigbours to send messages of our _maxUID
+                foreach (Node neighbour in neighbours)
+                {
+                    SendMessage(neighbour.FloodMaxElectionTask, _round, _maxUID);
+                }
+            }
+            //Increment round now that algorithm has been run once for this node
+            _round++;
+
+
+            //After each neighbour has been sent a message of our _maxUID, we compare our _maxUID with all the other UIDs we gathered so far,
+            //The max of those two, is our new _maxUID.
+            if (_otherMaxUIDs.Count > 0)
+            {
+                int potentialMaxUID = Math.Max(_maxUID, _otherMaxUIDs.Max());
+                if (_maxUID != potentialMaxUID)
+                {
+                    newMaxUID = true;
+                    _maxUID = potentialMaxUID;
+                }
+                else
+                {
+                    newMaxUID = false;
+                }
+            }
+
             //Check if we have reached round == _networkDiameter
             //If also the _maxUID at this point is ours, we elect ourselves leader
             if (_round == _networkDiameter && _maxUID == UID)
@@ -44,22 +74,12 @@ namespace FloodMaxAlgorithm.core
                 IsLeader = true;
                 return false;
             }
-            //Traverse node neigbours to send messages of our _maxUID
-            foreach (Node neighbour in neighbours)
-            {
-                SendMessage(neighbour.FloodMaxElectionTask, _round, _maxUID);
-            }
-            //After each neigbour has been sent a message of our _maxUID, we compare our _maxUID with all the other UIDs we gathered so far,
-            //The max of those two, is our new _maxUID.
-            if (_otherUIDs.Count > 0) _maxUID = Math.Max(_maxUID, _otherUIDs.Max());
-            //Increment round now that algorithm has been run once for this node
-            _round++;
             return true;
         }
         private void SendMessage(FloodMaxElectionTask neighbourTask, int round, int maxUID)
         {
             //Implied sending, we record the message send in our outbound log
-            _outboundTransmissionLog.Enqueue($"--Outbound Message-- Round: {round} Source: Node {ParentNodeName} FloodMaxElectionTask UID {UID} | Destination: Node {neighbourTask.ParentNodeName} FloodMaxElectionTask UID {neighbourTask.UID}\n");
+            _outboundTransmissionLog.Enqueue($"--Outbound Message-- Round: {round} Source: Node {ParentNodeName} FloodMaxElectionTask UID {UID}  MaxUID {maxUID} | Destination: Node {neighbourTask.ParentNodeName} FloodMaxElectionTask UID {neighbourTask.UID}\n");
             //Essentially skipping actual sending and making it so each neighbour gets to instantly receive our _maxUID
             //We invoke the ReceveMessage of the neighbour in order to send them OUR(this instance of FloodMaxElectionTask) _maxUID.
             neighbourTask.ReceiveMessage(this, maxUID, round);
@@ -67,9 +87,9 @@ namespace FloodMaxAlgorithm.core
         public void ReceiveMessage(FloodMaxElectionTask task, int maxUID, int round)
         {
             //Implied receiving, we record the message received in our inbound log
-            _inboundTransmissionLog.Enqueue($"--Inbound Message-- Round: {round} Source: Node {task.ParentNodeName} FloodMaxElectionTask UID {task.UID} | Destination: Node {ParentNodeName} FloodMaxElectionTask UID {UID}\n");
+            _inboundTransmissionLog.Enqueue($"--Inbound Message-- Round: {round} Source: Node {task.ParentNodeName} FloodMaxElectionTask UID {task.UID} MaxUID {maxUID} | Destination: Node {ParentNodeName} FloodMaxElectionTask UID {UID}\n");
             //We add the maxUID we received in our _otherUIDs HashSet, we use a hashset so it keeps unique values.
-            _otherUIDs.Add(maxUID);
+            _otherMaxUIDs.Add(maxUID);
         }
         public void ProduceStatistics()
         {
