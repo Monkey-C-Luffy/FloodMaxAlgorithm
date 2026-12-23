@@ -10,16 +10,16 @@ namespace FloodMaxAlgorithm.core
     public class SimManager
     {
         private List<Node> _nodes = new List<Node>();
-        private Dictionary<FloodMaxElectionTask, bool> _runningFloodMaxElectionTasks = new Dictionary<FloodMaxElectionTask, bool>();
         private int _networkDiameter;
         private Queue<int> _randomUIDQueue = new Queue<int>();
         public bool isRunning;
         public int NetworkDiameter { get => _networkDiameter; private set => _networkDiameter = value; }
-        public List<Node> Nodes = new List<Node>();
+        public List<Node> Nodes { get => _nodes; private set => _nodes = value; }
+
         public SimManager(int networkDiameter, params List<Node> nodes)
         {
             NetworkDiameter = networkDiameter;
-            _nodes = nodes;
+            Nodes = nodes;
         }
 
         public void AssignRandomTasks(int seed = -1, int minUID = 1, int maxUID = 1000)
@@ -31,7 +31,7 @@ namespace FloodMaxAlgorithm.core
         private void AssignNodeTasks()
         {
             //For each node, consume the produced random UIDs in _randomUIDQueue and assign them to a new task
-            foreach (Node node in _nodes)
+            foreach (Node node in Nodes)
             {
                 node.CreateFloodMaxElectionTask(_randomUIDQueue.Dequeue(), _networkDiameter);
             }
@@ -46,7 +46,7 @@ namespace FloodMaxAlgorithm.core
             //Ensure the queue of UIDs to be added to tasks is same count as nodes, if it grows more, shouldnt matter,
             //since we consume on UID for each node up to _nodes.Count()
             //Keep running the While loop till the _uidQueue reaches or surpasses the _nodes.Count
-            while (_randomUIDQueue.Count < _nodes.Count)
+            while (_randomUIDQueue.Count < Nodes.Count)
             {
                 //Pick a random roll value for the UID
                 roll = _random.Next(minUID, maxUID);
@@ -61,7 +61,7 @@ namespace FloodMaxAlgorithm.core
         }
         public void StepSimulation()
         {
-            foreach (Node node in _nodes)
+            foreach (Node node in Nodes)
             {
                 node.TickUpdate();
             }
@@ -70,7 +70,7 @@ namespace FloodMaxAlgorithm.core
 
         private bool CheckTasksRunning()
         {
-            foreach (Node node in _nodes)
+            foreach (Node node in Nodes)
             {
                 //If ANY task is running, we will return true
                 if (node.FloodMaxElectionTask.IsRunning) return true;
@@ -85,10 +85,10 @@ namespace FloodMaxAlgorithm.core
             int totalTransmissionCount = 0;
 
             string statString = $"{new string('+', 14)}NETWORK PARAMETERS{new string('+', 14)}\n";
-            statString += $"Network Diameter: {NetworkDiameter}, Number of Nodes: {_nodes.Count}\n";
+            statString += $"Network Diameter: {NetworkDiameter}, Number of Nodes: {Nodes.Count}\n";
             statString += $"Rounds: {_networkDiameter}\n";
             statString += $"{new string('+', 14)}NODE PARAMETERS{new string('+', 17)}\n";
-            foreach (Node node in _nodes)
+            foreach (Node node in Nodes)
             {
                 statString += $"Node \"{node.NodeName}\" running FloodMax Task with UID: {node.FloodMaxElectionTask.UID}\n";
 

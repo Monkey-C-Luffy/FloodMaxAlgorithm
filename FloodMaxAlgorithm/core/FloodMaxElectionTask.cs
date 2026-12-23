@@ -22,6 +22,7 @@ namespace FloodMaxAlgorithm.core
         public bool IsLeader { get => _isLeader; private set => _isLeader = value; }
         public int TotalTransmissionCount { get => _outboundTransmissionLog.Count + _inboundTransmissionLog.Count; }
         public bool IsRunning { get => _isRunning; private set => _isRunning = value; }
+        public int MaxUID { get => _maxUID; private set => _maxUID = value; }
 
         public FloodMaxElectionTask(string parentNodeName, int uid, int networkDiameter)
         {
@@ -31,7 +32,7 @@ namespace FloodMaxAlgorithm.core
             _networkDiameter = networkDiameter;
             //Unique ID set on instantiation only
             UID = uid;
-            _maxUID = UID;
+            MaxUID = UID;
 
             //Initialise the outboundLog that helps record Outbound Messages
             _outboundTransmissionLog.Enqueue($"--OutboundTransmissionLog Instantiation-- ParentNode \"{ParentNodeName}\" FloodMaxElectionTask UID {UID}\n");
@@ -48,7 +49,7 @@ namespace FloodMaxAlgorithm.core
                 //Traverse node neigbours to send messages of our _maxUID
                 foreach (Node neighbour in neighbours)
                 {
-                    SendMessage(neighbour.FloodMaxElectionTask, _round, _maxUID);
+                    SendMessage(neighbour.FloodMaxElectionTask, _round, MaxUID);
                 }
             }
             //Increment round now that algorithm has been run once for this node
@@ -59,11 +60,11 @@ namespace FloodMaxAlgorithm.core
             //The max of those two, is our new _maxUID.
             if (_otherMaxUIDs.Count > 0)
             {
-                int potentialMaxUID = Math.Max(_maxUID, _otherMaxUIDs.Max());
-                if (_maxUID != potentialMaxUID)
+                int potentialMaxUID = Math.Max(MaxUID, _otherMaxUIDs.Max());
+                if (MaxUID != potentialMaxUID)
                 {
                     newMaxUID = true;
-                    _maxUID = potentialMaxUID;
+                    MaxUID = potentialMaxUID;
                 }
                 else
                 {
@@ -76,7 +77,7 @@ namespace FloodMaxAlgorithm.core
             {
                 //The value of IsLeader will be the result of the condition
                 //We essentially test if this nodes UID is the _maxUID gathered from all other nodes.
-                IsLeader = _maxUID == UID;
+                IsLeader = MaxUID == UID;
                 //Notify that this task is not running anymore
                 IsRunning = false;
             }
